@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tailwheel Landing Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <p class="brand">Tailwheel</p>
+    <p class="tagline">Landing Trainer</p>
+  </header>
+
+  <main class="trainer">
+    <section class="sim-panel" aria-label="Approach visualization">
+      <div class="sim-toolbar">
+        <span class="phase-pill" id="phasePill">Downwind</span>
+        <div class="landing-toggle" role="group" aria-label="Landing type">
+          <button type="button" class="toggle-btn is-active" data-landing="three-point" id="btnThreePoint">
+            3-point
+          </button>
+          <button type="button" class="toggle-btn" data-landing="wheel" id="btnWheel">
+            Wheel
+          </button>
+        </div>
+      </div>
+
+      <div class="sim-stage" id="simStage">
+        <!-- Pattern (top-down) view -->
+        <svg class="sim-svg sim-pattern" id="patternView" viewBox="0 0 640 360" role="img" aria-label="Traffic pattern overhead view">
+          <defs>
+            <linearGradient id="grassGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3d6b3a" />
+              <stop offset="100%" stop-color="#2a4a28" />
+            </linearGradient>
+            <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#f2e8c9" />
+            </marker>
+          </defs>
+          <rect width="640" height="360" fill="url(#grassGrad)" />
+          <!-- Runway -->
+          <rect x="220" y="40" width="48" height="280" rx="2" fill="#4a4f55" />
+          <line x1="244" y1="55" x2="244" y2="305" stroke="#e8e2cf" stroke-width="2" stroke-dasharray="14 10" opacity="0.85" />
+          <text x="244" y="330" text-anchor="middle" fill="#c8c2ad" font-size="12" font-family="Source Sans 3, sans-serif">RWY 27</text>
+          <!-- Pattern path -->
+          <path id="patternPath" d="M244 90 L244 70 L420 70 L420 290 L244 290 L244 250"
+            fill="none" stroke="#f2e8c9" stroke-width="2" stroke-dasharray="6 6" opacity="0.55"
+            marker-end="url(#arrowHead)" />
+          <!-- Airplane marker -->
+          <g id="patternPlane" transform="translate(420, 180)">
+            <polygon points="0,-10 8,10 0,5 -8,10" fill="#f7f3e8" stroke="#1a2430" stroke-width="1" />
+          </g>
+          <text x="430" y="55" fill="#d9d3bc" font-size="13" font-family="Source Sans 3, sans-serif">Downwind</text>
+          <text x="500" y="190" fill="#d9d3bc" font-size="13" font-family="Source Sans 3, sans-serif">Base</text>
+          <text x="160" y="300" fill="#d9d3bc" font-size="13" font-family="Source Sans 3, sans-serif">Final</text>
+        </svg>
+
+        <!-- Side profile view -->
+        <svg class="sim-svg sim-profile is-hidden" id="profileView" viewBox="0 0 640 360" role="img" aria-label="Approach side profile">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7eb6d9" />
+              <stop offset="55%" stop-color="#b7d4e8" />
+              <stop offset="100%" stop-color="#d9e8ef" />
+            </linearGradient>
+            <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4a7a45" />
+              <stop offset="100%" stop-color="#2f5230" />
+            </linearGradient>
+          </defs>
+          <rect width="640" height="260" fill="url(#skyGrad)" />
+          <rect y="260" width="640" height="100" fill="url(#groundGrad)" />
+          <!-- Runway surface -->
+          <rect x="280" y="258" width="340" height="10" fill="#555a60" />
+          <line x1="290" y1="263" x2="610" y2="263" stroke="#ddd6c0" stroke-width="1.5" stroke-dasharray="12 8" opacity="0.7" />
+          <!-- Aiming point marker -->
+          <rect id="aimPoint" x="360" y="256" width="10" height="14" fill="#c45c26" opacity="0.9" />
+          <!-- Glide path guide -->
+          <line id="glideGuide" x1="80" y1="80" x2="365" y2="262" stroke="#1a2430" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.25" />
+          <!-- Airplane -->
+          <g id="profilePlane" transform="translate(120, 120) rotate(-8)">
+            <!-- Fuselage -->
+            <ellipse cx="0" cy="0" rx="28" ry="7" fill="#f0ebe0" stroke="#2a3340" stroke-width="1.2" />
+            <!-- Wing -->
+            <rect x="-6" y="-18" width="10" height="28" rx="2" fill="#e4dfd2" stroke="#2a3340" stroke-width="1" />
+            <!-- Tail (conventional / tailwheel) -->
+            <path d="M-24,-2 L-34,-14 L-30,-2 L-34,4 Z" fill="#e4dfd2" stroke="#2a3340" stroke-width="1" />
+            <!-- Main gear -->
+            <circle cx="6" cy="10" r="3.5" fill="#2a3340" />
+            <line x1="6" y1="4" x2="6" y2="10" stroke="#2a3340" stroke-width="1.5" />
+            <!-- Tailwheel -->
+            <circle id="tailWheel" cx="-26" cy="8" r="2.2" fill="#2a3340" />
+            <line id="tailStrut" x1="-24" y1="2" x2="-26" y2="8" stroke="#2a3340" stroke-width="1.2" />
+            <!-- Prop disc -->
+            <ellipse cx="28" cy="0" rx="2" ry="10" fill="#2a3340" opacity="0.35" />
+          </g>
+          <text id="profileCaption" x="24" y="340" fill="#e8e2cf" font-size="14" font-family="Source Sans 3, sans-serif">
+            Hold attitude — eyes on aiming point
+          </text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="coach-panel" aria-label="Landing phase coach">
+      <nav class="phase-rail" id="phaseRail" aria-label="Landing phases"></nav>
+
+      <article class="coach-card" id="coachCard">
+        <h1 class="phase-title" id="phaseTitle">Downwind</h1>
+        <p class="phase-intent" id="phaseIntent">Stabilize the pattern and set up a consistent approach.</p>
+
+        <h2 class="checklist-heading">Think through now</h2>
+        <ul class="checklist" id="checklist"></ul>
+
+        <p class="cue" id="phaseCue"></p>
+
+        <div class="actions">
+          <button type="button" class="btn btn-ghost" id="btnReplay">Replay phase</button>
+          <button type="button" class="btn btn-primary" id="btnNext">Continue</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Instructional trainer — not a substitute for dual instruction or the AFM/POH.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
